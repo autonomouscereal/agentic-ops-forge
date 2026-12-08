@@ -1,16 +1,8 @@
 app:
   id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  description: Governed CI/CD security triage, RACI intake, and approval gates for Jira/JSM.
   runtime:
     name: nodejs24.x
-  rovo:
-    tag: agentops
-    description: Governed CI/CD security triage, RACI intake, and approval gates for Jira/JSM.
-    keywords:
-      - devops
-      - security
-      - itsm
-      - rovo
-      - mcp
 
 permissions:
   scopes:
@@ -20,10 +12,12 @@ permissions:
 
 modules:
   jira:issuePanel:
+    # Custom UI: no `render: native`, and no viewportSize so the iframe resizes to its content.
     - key: agentic-ops-issue-panel
       resource: main
+      resolver:
+        function: issuePanelResolver
       title: Agentic Ops Governance
-      function: renderIssuePanel
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
   action:
@@ -169,8 +163,8 @@ modules:
         - draft-postmortem-evidence
 
   function:
-    - key: renderIssuePanel
-      handler: index.renderIssuePanel
+    - key: issuePanelResolver
+      handler: resolver.handler
     - key: triageSecurityFinding
       handler: index.triageSecurityFinding
     - key: routeServiceIntake
@@ -179,3 +173,8 @@ modules:
       handler: index.createApprovalGate
     - key: draftPostmortemEvidence
       handler: index.draftPostmortemEvidence
+
+resources:
+  # Built by `npm run build` from static/issue-panel; the build directory is not committed.
+  - key: main
+    path: static/issue-panel/build

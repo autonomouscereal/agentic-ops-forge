@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { validate } from "@forge/manifest";
+
+import { buildIssuePanel } from "../scripts/build-ui.mjs";
 import {
   classifyServiceIntake,
   createApprovalGate,
@@ -37,6 +41,64 @@ test("manifest.yml declares required Forge, Rovo Agent, and rovo:mcp modules", (
   assert.match(manifest, /route-service-intake/);
   assert.match(manifest, /create-approval-gate/);
   assert.match(manifest, /draft-postmortem-evidence/);
+});
+
+// Stage manifest.yml, src/ and a fresh Custom UI build in a temp app directory, then run
+// the validator that the Forge CLI uses (@forge/manifest, full validation). The validator
+// resolves handler files and resource paths relative to the manifest, so the repo's own
+// gitignored build directory is never required or touched.
+async function validateStagedManifest() {
+  const appDir = fs.mkdtempSync(path.join(os.tmpdir(), "agentic-ops-forge-manifest-"));
+  try {
+    fs.copyFileSync(path.join(rootDir, "manifest.yml"), path.join(appDir, "manifest.yml"));
+    fs.cpSync(path.join(rootDir, "src"), path.join(appDir, "src"), { recursive: true });
+    await buildIssuePanel({ outDir: path.join(appDir, "static", "issue-panel", "build") });
+    return await validate(false, path.join(appDir, "manifest.yml"));
+  } finally {
+    fs.rmSync(appDir, { recursive: true, force: true });
+  }
+}
+
+test("manifest.yml passes Forge full manifest validation with the built Custom UI", async () => {
+  const result = await validateStagedManifest();
+  const problems = (result.errors || []).map((e) => `${e.level} line ${e.line}: ${e.message}`);
+  assert.equal(result.success, true, problems.join("\n"));
+  assert.deepEqual(problems, []);
+});
+
+test("manifest wires the issue panel as Custom UI with a resolver and declared handlers", async () => {
+  const result = await validateStagedManifest();
+  const manifest = result.manifestObject.typedContent;
+  const functions = new Map(manifest.modules.function.map((fn) => [fn.key, fn.handler]));
+
+  const [panel] = manifest.modules["jira:issuePanel"];
+  assert.equal(panel.resource, "main");
+  assert.deepEqual(panel.resolver, { function: "issuePanelResolver" });
+  assert.equal(panel.render, undefined, "render: native would switch the panel to UI Kit");
+  assert.equal(panel.viewportSize, undefined, "viewportSize disables automatic iframe resizing");
+  assert.equal(panel.function, undefined, "a Custom UI panel uses resolver, not function");
+
+  const resource = manifest.resources.find((r) => r.key === panel.resource);
+  assert.equal(resource.path, "static/issue-panel/build");
+  assert.ok(fs.existsSync(path.join(rootDir, "static", "issue-panel", "index.html")));
+
+  const referenced = [
+    panel.resolver.function,
+    ...manifest.modules.action.map((action) => action.function),
+  ];
+  for (const key of referenced) {
+    assert.ok(functions.has(key), `function module '${key}' is referenced but not declared`);
+  }
+
+  for (const [key, handler] of functions) {
+    const [file, exportName] = handler.split(".");
+    const mod = await import(pathToFileURL(path.join(rootDir, "src", `${file}.js`)).href);
+    assert.equal(typeof mod[exportName], "function", `${key} -> ${handler} is not an exported function`);
+  }
+
+  const actionKeys = manifest.modules.action.map((action) => action.key).sort();
+  assert.deepEqual([...manifest.modules["rovo:mcp"][0].tools].sort(), actionKeys);
+  assert.deepEqual([...manifest.modules["rovo:agent"][0].actions].sort(), actionKeys);
 });
 
 test("triageSecurityFinding prioritizes KEV + exposed findings as Critical", async () => {

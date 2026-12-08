@@ -19,7 +19,7 @@ const HIGH_RISK_ACTIONS = new Set([
   "delete_resource",
 ]);
 
-function containsSensitiveMaterial(text) {
+export function containsSensitiveMaterial(text) {
   const value = String(text || "");
   return SECRET_PATTERNS.some((re) => re.test(value));
 }
@@ -230,13 +230,15 @@ export async function draftPostmortemEvidence(payload, context = {}) {
 export async function renderIssuePanel(req = {}) {
   const issueKey = req?.context?.extension?.issue?.key || "UNKNOWN";
   const store = await resolveStorage(req?.storage);
-  const [triage, gate] = await Promise.all([
+  const [triage, gate, postmortem] = await Promise.all([
     store.get(`triage:${issueKey}`),
     store.get(`gate:${issueKey}`),
+    store.get(`postmortem:${issueKey}`),
   ]);
   return {
     issueKey,
     triage: triage || null,
     approvalGate: gate || null,
+    postmortem: postmortem || null,
   };
 }

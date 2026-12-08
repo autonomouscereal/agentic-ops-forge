@@ -1,0 +1,212 @@
+/*
+ * Agentic Ops issue panel styles. Colors use Atlassian design tokens, which
+ * view.theme.enable() supplies for the host's light or dark theme; the second
+ * value in each var() is the light-theme fallback when theming is unavailable.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--ds-surface, #ffffff);
+  color: var(--ds-text, #172b4d);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px 8px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.issue {
+  margin: 0;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card {
+  border: 1px solid var(--ds-border, #dcdfe4);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.card-body {
+  border-left: 3px solid var(--ds-border, #dcdfe4);
+  padding-left: 10px;
+}
+
+.card-body[data-tone="danger"] {
+  border-left-color: var(--ds-border-danger, #e2483d);
+}
+
+.card-body[data-tone="warning"] {
+  border-left-color: var(--ds-border-warning, #e56910);
+}
+
+.card-body[data-tone="success"] {
+  border-left-color: var(--ds-border-success, #22a06b);
+}
+
+.card-body[data-tone="empty"] .summary {
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.summary {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.rows dt {
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin: 0;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.message[data-tone="danger"] {
+  color: var(--ds-text-danger, #ae2e24);
+}
+
+.message[data-tone="success"] {
+  color: var(--ds-text-success, #216e4e);
+}
+
+.postmortem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label {
+  font-weight: 600;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--ds-border-input, #8590a2);
+  border-radius: 3px;
+  background: var(--ds-background-input, #ffffff);
+  color: var(--ds-text, #172b4d);
+  font: inherit;
+  resize: vertical;
+}
+
+.form-actions {
+  margin-top: 6px;
+}
+
+button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 3px;
+  background: var(--ds-background-brand-bold, #0c66e4);
+  color: var(--ds-text-inverse, #ffffff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-text, #172b4d);
+}
+
+button:disabled {
+  background: var(--ds-background-disabled, #091e4208);
+  color: var(--ds-text-disabled, #091e424f);
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ds-border-focused, #388bff);
+  outline-offset: 2px;
+}
+
+.postmortem-output {
+  margin-top: 10px;
+  border-top: 1px solid var(--ds-border, #dcdfe4);
+  padding-top: 8px;
+}
+
+.meta {
+  margin: 0 0 6px;
+  color: var(--ds-text-subtle, #44546f);
+  font-size: 12px;
+}
+
+.markdown .md-heading {
+  margin: 8px 0 4px;
+  font-size: 14px;
+}
+
+.markdown h3.md-heading {
+  font-size: 16px;
+}
+
+.md-paragraph {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
+}
+
+.md-list {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+
+.md-list li.task {
+  list-style: none;
+}
+
+pre {
+  margin: 6px 0 0;
+  padding: 8px;
+  border-radius: 3px;
+  background: var(--ds-background-neutral, #091e420f);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentic Ops Governance</title>
+    <!-- Forge Custom UI CSP: no inline scripts or styles; assets load from this directory. -->
+    <link rel="stylesheet" href="./panel.css" />
+    <script src="./panel.js" defer></script>
+  </head>
+  <body>
+    <main class="panel">
+      <header class="panel-header">
+        <p class="issue">Issue <strong id="issue-key">...</strong></p>
+        <button type="button" id="refresh" class="secondary">Refresh</button>
+      </header>
+      <p id="status" class="message" role="status">Loading governance data...</p>
+
+      <section class="card" aria-labelledby="triage-title">
+        <h2 id="triage-title">Security triage</h2>
+        <div id="triage-body" class="card-body" data-tone="empty"></div>
+      </section>
+
+      <section class="card" aria-labelledby="intake-title">
+        <h2 id="intake-title">Service intake route</h2>
+        <div id="intake-body" class="card-body" data-tone="empty"></div>
+      </section>
+
+      <section class="card" aria-labelledby="gate-title">
+        <h2 id="gate-title">Approval gate</h2>
+        <div id="gate-body" class="card-body" data-tone="empty"></div>
+      </section>
+
+      <section class="card" aria-labelledby="postmortem-title">
+        <h2 id="postmortem-title">Postmortem evidence</h2>
+        <form id="postmortem-form" class="postmortem-form" novalidate>
+          <label for="root-cause">Root cause</label>
+          <textarea id="root-cause" name="rootCause" rows="3" required></textarea>
+          <label for="timeline">Timeline</label>
+          <textarea id="timeline" name="timeline" rows="3" required></textarea>
+          <label for="verification">Verification steps (optional)</label>
+          <textarea id="verification" name="verificationSteps" rows="2"></textarea>
+          <div class="form-actions">
+            <button type="submit" id="draft-postmortem">Draft postmortem evidence</button>
+          </div>
+          <p id="form-message" class="message" role="status" hidden></p>
+        </form>
+        <div id="postmortem-output" class="postmortem-output" hidden>
+          <p id="postmortem-meta" class="meta"></p>
+          <div id="postmortem-rendered" class="markdown"></div>
+          <details>
+            <summary>Markdown source</summary>
+            <pre id="postmortem-source"></pre>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
