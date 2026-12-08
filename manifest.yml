@@ -1,0 +1,181 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: agentops
+    description: Governed CI/CD security triage, RACI intake, and approval gates for Jira/JSM.
+    keywords:
+      - devops
+      - security
+      - itsm
+      - rovo
+      - mcp
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+modules:
+  jira:issuePanel:
+    - key: agentic-ops-issue-panel
+      resource: main
+      title: Agentic Ops Governance
+      function: renderIssuePanel
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  action:
+    - key: triage-security-finding
+      name: Triage Security Finding
+      function: triageSecurityFinding
+      actionVerb: UPDATE
+      description: Prioritize a SAST, SCA, or CVE/KEV finding and suggest remediation owners.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target Jira or JSM issue key.
+        scanner:
+          title: Scanner
+          type: string
+          required: true
+          description: Scanner source (e.g., semgrep, trivy, nuclei, zap).
+        cveId:
+          title: CVE Identifier
+          type: string
+          required: false
+          description: Optional CVE identifier associated with the finding.
+        cvssScore:
+          title: CVSS Score
+          type: number
+          required: false
+          description: Base CVSS v3/v4 score from 0.0 to 10.0.
+        inKev:
+          title: Known Exploited Vulnerability
+          type: boolean
+          required: false
+          description: Whether the vulnerability appears in CISA KEV.
+        internetExposed:
+          title: Internet Exposed
+          type: boolean
+          required: false
+          description: Whether the affected workload is externally reachable.
+
+    - key: route-service-intake
+      name: Route Service Intake
+      function: routeServiceIntake
+      actionVerb: CREATE
+      description: Classify a plain-language request into Incident, Request, or Change with RACI routing.
+      inputs:
+        summary:
+          title: Request Summary
+          type: string
+          required: true
+          description: Short summary of the user or operational request.
+        description:
+          title: Request Details
+          type: string
+          required: true
+          description: Full intake text to classify and route.
+        projectKey:
+          title: Jira Project Key
+          type: string
+          required: false
+          description: Optional Jira/JSM project key.
+
+    - key: create-approval-gate
+      name: Create Approval Gate
+      function: createApprovalGate
+      actionVerb: CREATE
+      description: Record a fail-closed approval gate for risky infrastructure, IAM, or production changes.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target issue key awaiting approval.
+        actionType:
+          title: Action Type
+          type: string
+          required: true
+          description: Change type (e.g., iam_grant, prod_deploy, firewall_rule, quarantine_host).
+        approverGroup:
+          title: Approver Group
+          type: string
+          required: true
+          description: Responsible RACI approver group.
+        justification:
+          title: Justification
+          type: string
+          required: true
+          description: Operational justification without secrets or raw PII.
+
+    - key: draft-postmortem-evidence
+      name: Draft Postmortem Evidence
+      function: draftPostmortemEvidence
+      actionVerb: CREATE
+      description: Generate a structured postmortem and verification checklist from incident context.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Resolved incident or change issue key.
+        rootCause:
+          title: Root Cause
+          type: string
+          required: true
+          description: Confirmed technical root cause.
+        timeline:
+          title: Timeline Notes
+          type: string
+          required: true
+          description: Key timestamps and actions taken.
+        verificationSteps:
+          title: Verification Steps
+          type: string
+          required: false
+          description: Checks confirming remediation holds.
+
+  rovo:agent:
+    - key: agentic-ops-triage-agent
+      name: Agentic Ops Governance Agent
+      description: Triages CI/CD security findings, classifies RACI service intake, and enforces approval gates.
+      prompt: >
+        You are the Agentic Ops Governance Agent inside Atlassian Jira and Jira Service Management.
+        Use triage-security-finding for SAST/CVE/KEV prioritization, route-service-intake for RACI
+        classification, create-approval-gate before any high-risk IAM/network/production change, and
+        draft-postmortem-evidence after incidents resolve. Never accept or echo raw secrets, tokens, or PII.
+      conversationStarters:
+        - Triage this SAST and CVE finding and assign priority
+        - Classify this service request with RACI routing
+        - Create an approval gate before production deployment
+      actions:
+        - triage-security-finding
+        - route-service-intake
+        - create-approval-gate
+        - draft-postmortem-evidence
+
+  rovo:mcp:
+    - key: agentic-ops-mcp-server
+      name: Agentic Ops MCP Server
+      tools:
+        - triage-security-finding
+        - route-service-intake
+        - create-approval-gate
+        - draft-postmortem-evidence
+
+  function:
+    - key: renderIssuePanel
+      handler: index.renderIssuePanel
+    - key: triageSecurityFinding
+      handler: index.triageSecurityFinding
+    - key: routeServiceIntake
+      handler: index.routeServiceIntake
+    - key: createApprovalGate
+      handler: index.createApprovalGate
+    - key: draftPostmortemEvidence
+      handler: index.draftPostmortemEvidence

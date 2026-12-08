@@ -1,0 +1,13 @@
+{
+  "name": "agentic-ops-forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Atlassian Forge + Rovo Agent + MCP governance layer for CI/CD security triage, RACI intake, and approval gates (Codegeist 2026).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@forge/api": "^4.3.0"
+  }
+}
