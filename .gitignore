@@ -1,3 +1,5 @@
 node_modules/
 # Custom UI build output: regenerate with `npm run build` before forge deploy.
 static/issue-panel/build/
+presentation/frames/
+presentation/*.mp4

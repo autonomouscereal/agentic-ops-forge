@@ -8,6 +8,7 @@ import { invoke, view } from "@forge/bridge";
 
 import {
   RESOLVER_KEYS,
+  describeCicdRun,
   describeGate,
   describeIntake,
   describeTriage,
@@ -94,7 +95,9 @@ async function loadState() {
     byId("issue-key").textContent = state.issueKey;
     renderSection(byId("triage-body"), describeTriage(state.triage));
     renderSection(byId("intake-body"), describeIntake(state.intake));
+    renderSection(byId("cicd-body"), describeCicdRun(state.cicdRun));
     renderSection(byId("gate-body"), describeGate(state.approvalGate));
+    byId("gate-controls").hidden = state.approvalGate?.status !== "pending_approval";
     if (state.postmortem?.markdown) showPostmortem(state.postmortem);
     setMessage(status, "");
   } catch (err) {
@@ -137,6 +140,63 @@ async function draftPostmortem(event) {
   }
 }
 
+async function handleGateDecision(decision) {
+  const gateMsg = byId("gate-message");
+  const reason = (byId("gate-reason").value || "").trim() || (
+    decision === "approved"
+      ? "Verified fix and staging checks pass."
+      : "Blocked until Critical/High findings are remediated."
+  );
+  setMessage(gateMsg, `Recording ${decision} decision...`);
+  try {
+    const res = await invoke(RESOLVER_KEYS.decideGate, { decision, reason });
+    if (!res?.ok) {
+      setMessage(gateMsg, res?.error || "Gate update failed.", "danger");
+      return;
+    }
+    setMessage(gateMsg, `Gate ${decision}.`, decision === "approved" ? "success" : "danger");
+    await loadState();
+  } catch (err) {
+    setMessage(gateMsg, `Gate update failed: ${err?.message || err}`, "danger");
+  }
+}
+
+async function handleRunCicdSample() {
+  const status = byId("status");
+  setMessage(status, "Running Semgrep, Trivy, OWASP ZAP, and Nuclei security gate...");
+  try {
+    const res = await invoke(RESOLVER_KEYS.runCicdGate, {
+      provider: "gitlab",
+      repoRef: "autonomouscereal/agentic-ops-forge",
+      branch: "main",
+      targetUrl: "https://staging.example.invalid",
+      requireChange: true,
+      tools: {
+        semgrep: { status: "passed", critical: 0, high: 0, medium: 1, low: 0 },
+        trivy: {
+          critical: 1,
+          high: 0,
+          medium: 1,
+          low: 0,
+          topCve: "CVE-2026-1234",
+          cvssScore: 9.1,
+          inKev: true,
+          internetExposed: true,
+        },
+        owasp_zap: { exitCode: 2, critical: 0, high: 0, medium: 2, low: 1 },
+        nuclei: { status: "passed", critical: 0, high: 0, medium: 0, low: 0 },
+      },
+    });
+    if (!res?.ok) {
+      setMessage(status, res?.error || "CI/CD gate evaluation failed.", "danger");
+      return;
+    }
+    await loadState();
+  } catch (err) {
+    setMessage(status, `CI/CD gate evaluation failed: ${err?.message || err}`, "danger");
+  }
+}
+
 async function start() {
   try {
     // Apply the host's light or dark theme tokens before the first render.
@@ -145,6 +205,9 @@ async function start() {
     // Hosts without theming keep the CSS fallback colors.
   }
   byId("refresh").addEventListener("click", loadState);
+  byId("run-cicd-sample").addEventListener("click", handleRunCicdSample);
+  byId("approve-gate").addEventListener("click", () => handleGateDecision("approved"));
+  byId("reject-gate").addEventListener("click", () => handleGateDecision("rejected"));
   byId("postmortem-form").addEventListener("submit", draftPostmortem);
   await loadState();
 }

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agentic Ops Governance — Atlassian Forge &amp; Rovo Interactive Workbench</title>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-muted: #f7f8f9;
+        --ink: #172b4d;
+        --muted: #44546f;
+        --border: #dcdfe4;
+        --brand: #0c66e4;
+        --brand-soft: #e9f2ff;
+        --danger: #e2483d;
+        --danger-text: #ae2e24;
+        --danger-soft: #ffeceb;
+        --warning: #e56910;
+        --warning-soft: #fff3eb;
+        --success: #22a06b;
+        --success-text: #216e4e;
+        --success-soft: #dcfff1;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.48;
+      }
+      header {
+        background: #091e42;
+        color: #ffffff;
+        padding: 18px 28px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+      header p { margin: 4px 0 0; color: #b3d4ff; font-size: 0.88rem; }
+      .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .pill {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        text-decoration: none;
+      }
+      .pill.cta { background: var(--brand); }
+      main {
+        max-width: 1320px;
+        margin: 24px auto;
+        padding: 0 22px 56px;
+        display: grid;
+        gap: 20px;
+      }
+      .preset-bar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .preset-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+      button {
+        padding: 7px 13px;
+        border-radius: 5px;
+        border: none;
+        background: var(--brand);
+        color: #fff;
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary { background: var(--surface-muted); color: var(--ink); border: 1px solid var(--border); }
+      button.danger { background: #c9372c; }
+      .grid { display: grid; grid-template-columns: 1fr 1.12fr; gap: 20px; align-items: start; }
+      @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px;
+      }
+      .card h2 { margin: 0 0 10px; font-size: 1rem; }
+      .sub-card {
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 11px 13px;
+        margin-bottom: 12px;
+      }
+      .sub-card h3 { margin: 0 0 6px; font-size: 0.92rem; }
+      .card-body { border-left: 3px solid var(--border); padding-left: 10px; }
+      .card-body[data-tone="danger"] { border-left-color: var(--danger); }
+      .card-body[data-tone="warning"] { border-left-color: var(--warning); }
+      .card-body[data-tone="success"] { border-left-color: var(--success); }
+      .summary { margin: 0 0 6px; font-weight: 600; font-size: 0.9rem; }
+      .rows {
+        display: grid;
+        grid-template-columns: minmax(130px, max-content) 1fr;
+        gap: 3px 12px;
+        margin: 0;
+        font-size: 0.84rem;
+      }
+      .rows dt { color: var(--muted); }
+      .rows dd { margin: 0; overflow-wrap: anywhere; }
+      label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+      input[type="text"], textarea, select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #8590a2;
+        border-radius: 5px;
+        font: inherit;
+        font-size: 0.86rem;
+      }
+      pre {
+        margin: 10px 0 0;
+        padding: 12px;
+        border-radius: 7px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 290px;
+        overflow-y: auto;
+      }
+      .badge-status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Agentic Ops Governance &mdash; Atlassian Forge + Rovo MCP Workbench</h1>
+        <p>Live browser execution of exact Forge handlers (<code>src/index.js</code>) &amp; Custom UI panel models (<code>panel-model.js</code>)</p>
+      </div>
+      <div class="pills">
+        <span class="pill">Codegeist 2026</span>
+        <span class="pill">Rovo Agent + rovo:mcp</span>
+        <a class="pill cta" href="./video.html">Watch Demo Video</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="preset-bar">
+        <div>
+          <strong>Simulated Jira Issue:</strong> <span class="badge-status" id="active-issue">SEC-142</span>
+          <span style="margin-left:8px;color:var(--muted);font-size:0.86rem;" id="issue-summary-text"></span>
+        </div>
+        <div class="preset-buttons">
+          <button type="button" id="preset-cicd">1. Critical KEV CI/CD Gate</button>
+          <button type="button" id="preset-secret" class="secondary">2. Block Secret Leak in Intake</button>
+          <button type="button" id="preset-change" class="secondary">3. IAM Change Approval</button>
+          <button type="button" id="preset-reset" class="secondary">Reset Issue</button>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Rovo Agent &amp; <code>rovo:mcp</code> Tool Console</h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:0.86rem;">
+            Invoke any declared Forge <code>rovo:mcp</code> action directly against live in-browser app storage, or paste Jira intake text below to test fail-closed secret scrubbing.
+          </p>
+
+          <label for="intake-summary">Jira Issue Summary</label>
+          <input id="intake-summary" type="text" value="Critical CVE exploit + staging ZAP warning on payment API" />
+
+          <label for="intake-desc">Jira Issue Description (classification &amp; secret boundary)</label>
+          <textarea id="intake-desc" rows="3">Trivy flagged CVE-2026-1234 (CISA KEV, internet exposed). OWASP ZAP exited 2 with warnings on staging. Production deploy blocked pending gate.</textarea>
+
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="run-intake">route-service-intake</button>
+            <button type="button" id="run-cicd">evaluate-cicd-gate</button>
+            <button type="button" id="run-triage" class="secondary">triage-security-finding</button>
+          </div>
+
+          <label>Latest Rovo / MCP Tool Output</label>
+          <pre id="mcp-log">Initializing AgenticOpsDemo bundle...</pre>
+        </section>
+
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Jira Custom UI Panel Preview (<code>jira:issuePanel</code>)</h2>
+            <span class="badge-status" id="panel-tone-pill">Synced</span>
+          </div>
+
+          <div class="sub-card">
+            <h3>Security triage</h3>
+            <div id="ui-triage" class="card-body"></div>
+          </div>
+
+          <div class="sub-card">
+            <h3>Service intake route</h3>
+            <div id="ui-intake" class="card-body"></div>
+          </div>
+
+          <div class="sub-card">
+            <h3>CI/CD security gate (Semgrep, Trivy, OWASP ZAP, Nuclei)</h3>
+            <div id="ui-cicd" class="card-body"></div>
+          </div>
+
+          <div class="sub-card">
+            <h3>Approval gate</h3>
+            <div id="ui-gate" class="card-body"></div>
+            <div id="ui-gate-actions" style="margin-top:8px;display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input id="ui-gate-reason" type="text" placeholder="Operator verification note" style="flex:1;min-width:190px;" />
+              <button type="button" id="ui-approve">Approve</button>
+              <button type="button" id="ui-reject" class="danger">Reject</button>
+            </div>
+          </div>
+
+          <div class="sub-card" style="margin-bottom:0;">
+            <h3>Postmortem evidence</h3>
+            <div style="display:grid;gap:6px;">
+              <input id="pm-root" type="text" placeholder="Root cause (no secrets)" value="Outdated OpenSSL base image exposed TLS parser CVE-2026-1234." />
+              <input id="pm-timeline" type="text" placeholder="Timeline" value="15:02Z Trivy & ZAP flagged; 15:18Z hotfix built; 15:24Z gate approved." />
+              <button type="button" id="ui-draft-pm">Draft postmortem evidence</button>
+            </div>
+            <pre id="ui-postmortem" style="display:none;background:#f7f8f9;color:#172b4d;border:1px solid var(--border);"></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="./demo-bundle.js"></script>
+    <script>
+      (function () {
+        const { handlers, panelModel } = window.AgenticOpsDemo;
+        const map = new Map();
+        const storage = {
+          async get(k) { return map.get(k); },
+          async set(k, v) { map.set(k, v); },
+        };
+        let issueKey = "SEC-142";
+        let lastMcp = { info: "Ready. Select a preset or run any MCP tool." };
+
+        const byId = (id) => document.getElementById(id);
+        function renderSection(target, desc) {
+          target.replaceChildren();
+          target.dataset.tone = desc.tone;
+          const p = document.createElement("p");
+          p.className = "summary";
+          p.textContent = desc.summary;
+          target.append(p);
+          if (desc.rows.length) {
+            const dl = document.createElement("dl");
+            dl.className = "rows";
+            for (const [k, v] of desc.rows) {
+              const dt = document.createElement("dt");
+              dt.textContent = k;
+              const dd = document.createElement("dd");
+              dd.textContent = String(v);
+              dl.append(dt, dd);
+            }
+            target.append(dl);
+          }
+        }
+
+        async function refreshPanel(mcpPayload) {
+          if (mcpPayload !== undefined) lastMcp = mcpPayload;
+          byId("mcp-log").textContent = JSON.stringify(lastMcp, null, 2);
+          byId("active-issue").textContent = issueKey;
+          const panel = await handlers.renderIssuePanel({ context: { extension: { issue: { key: issueKey } } }, storage });
+          const summary = byId("intake-summary").value.trim();
+          const description = byId("intake-desc").value.trim();
+          byId("issue-summary-text").textContent = summary;
+
+          let intake;
+          if (!summary || !description) {
+            intake = { status: "needs_description", reason: "Add summary and description." };
+          } else {
+            const routed = handlers.classifyServiceIntake({ summary, description, projectKey: issueKey.split("-")[0] });
+            intake = routed.blocked ? { status: "blocked", reason: routed.reason } : { status: "routed", ...routed };
+          }
+
+          renderSection(byId("ui-triage"), panelModel.describeTriage(panel.triage));
+          renderSection(byId("ui-intake"), panelModel.describeIntake(intake));
+          renderSection(byId("ui-cicd"), panelModel.describeCicdRun(panel.cicdRun));
+          renderSection(byId("ui-gate"), panelModel.describeGate(panel.approvalGate));
+          byId("ui-gate-actions").style.display = panel.approvalGate?.status === "pending_approval" ? "flex" : "none";
+          const pmOut = byId("ui-postmortem");
+          if (panel.postmortem?.markdown) {
+            pmOut.style.display = "block";
+            pmOut.textContent = panel.postmortem.markdown;
+          } else {
+            pmOut.style.display = "none";
+          }
+        }
+
+        async function runCicdPreset() {
+          issueKey = "SEC-142";
+          map.clear();
+          byId("intake-summary").value = "Critical CVE exploit + staging ZAP warning on payment API";
+          byId("intake-desc").value = "Trivy flagged CVE-2026-1234 (CISA KEV, internet exposed). OWASP ZAP exited 2 with warnings on staging. Production deploy blocked pending gate.";
+          const res = await handlers.evaluateCicdSecurityRun({
+            issueKey,
+            provider: "gitlab",
+            repoRef: "autonomouscereal/agentic-ops-forge",
+            branch: "main",
+            targetUrl: "https://staging.example.invalid",
+            requireChange: true,
+            tools: {
+              semgrep: { status: "passed", critical: 0, high: 0, medium: 1, low: 0 },
+              trivy: { critical: 1, high: 0, medium: 1, low: 0, topCve: "CVE-2026-1234", cvssScore: 9.1, inKev: true, internetExposed: true },
+              owasp_zap: { exitCode: 2, critical: 0, high: 0, medium: 2, low: 1 },
+              nuclei: { status: "passed", critical: 0, high: 0, medium: 0, low: 0 },
+            },
+          }, { storage });
+          await refreshPanel({ tool: "evaluate-cicd-gate", result: res });
+        }
+
+        byId("preset-cicd").addEventListener("click", runCicdPreset);
+        byId("preset-secret").addEventListener("click", async () => {
+          issueKey = "OPS-88";
+          map.clear();
+          byId("intake-summary").value = "API token broken in production webhook";
+          byId("intake-desc").value = "Failing with token=ghp_1234567890abcdef1234 on gateway.";
+          const res = await handlers.routeServiceIntake({ summary: byId("intake-summary").value, description: byId("intake-desc").value, projectKey: "OPS" }, { storage });
+          await refreshPanel({ tool: "route-service-intake", result: res });
+        });
+        byId("preset-change").addEventListener("click", async () => {
+          issueKey = "CHG-301";
+          map.clear();
+          byId("intake-summary").value = "Grant SSO admin role for release engineer";
+          byId("intake-desc").value = "Need temporary IAM role elevation for billing hotfix.";
+          const res = await handlers.createApprovalGate({ issueKey, actionType: "iam_grant", approverGroup: "IAM-Governance", justification: "Scoped break-glass window for billing deploy." }, { storage });
+          await refreshPanel({ tool: "create-approval-gate", result: res });
+        });
+        byId("preset-reset").addEventListener("click", async () => {
+          map.clear();
+          await refreshPanel({ tool: "reset", issueKey });
+        });
+        byId("run-intake").addEventListener("click", async () => {
+          const res = await handlers.routeServiceIntake({ summary: byId("intake-summary").value, description: byId("intake-desc").value, projectKey: issueKey.split("-")[0] }, { storage });
+          await refreshPanel({ tool: "route-service-intake", result: res });
+        });
+        byId("run-cicd").addEventListener("click", runCicdPreset);
+        byId("run-triage").addEventListener("click", async () => {
+          const res = await handlers.triageSecurityFinding({ issueKey, scanner: "trivy", cveId: "CVE-2026-1234", cvssScore: 9.1, inKev: true, internetExposed: true }, { storage });
+          await refreshPanel({ tool: "triage-security-finding", result: res });
+        });
+        byId("ui-approve").addEventListener("click", async () => {
+          const reason = byId("ui-gate-reason").value.trim() || "Verified fix and staging checks pass.";
+          const res = await handlers.decideApprovalGate({ issueKey, decision: "approved", decidedBy: "cyril.blyseth", reason }, { storage });
+          await refreshPanel({ tool: "resolve-approval-gate", result: res });
+        });
+        byId("ui-reject").addEventListener("click", async () => {
+          const reason = byId("ui-gate-reason").value.trim() || "Rejected pending CVE patch verification.";
+          const res = await handlers.decideApprovalGate({ issueKey, decision: "rejected", decidedBy: "cyril.blyseth", reason }, { storage });
+          await refreshPanel({ tool: "resolve-approval-gate", result: res });
+        });
+        byId("ui-draft-pm").addEventListener("click", async () => {
+          const rootCause = byId("pm-root").value.trim();
+          const timeline = byId("pm-timeline").value.trim();
+          const res = await handlers.draftPostmortemEvidence({ issueKey, rootCause, timeline, verificationSteps: "All 26 Forge unit, resolver, and manifest checks passed." }, { storage });
+          await refreshPanel({ tool: "draft-postmortem-evidence", result: res });
+        });
+
+        runCicdPreset();
+      })();
+    </script>
+  </body>
+</html>

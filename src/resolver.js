@@ -12,7 +12,9 @@ import { makeResolver } from "@forge/resolver";
 import {
   classifyServiceIntake,
   containsSensitiveMaterial,
+  decideApprovalGate,
   draftPostmortemEvidence,
+  evaluateCicdSecurityRun,
   renderIssuePanel,
 } from "./index.js";
 
@@ -20,6 +22,8 @@ import {
 export const PANEL_RESOLVER_KEYS = Object.freeze({
   state: "getPanelState",
   postmortem: "draftPostmortem",
+  decideGate: "decideGate",
+  runCicdGate: "runCicdGate",
 });
 
 const MISSING_ISSUE = "The panel did not receive an issue from Jira; reopen the issue and try again.";
@@ -130,9 +134,55 @@ export function createPanelResolvers(deps = {}) {
         issueKey,
         triage: panel.triage,
         approvalGate: panel.approvalGate,
+        cicdRun: panel.cicdRun,
         postmortem: panel.postmortem,
         intake,
       };
+    },
+
+    async [PANEL_RESOLVER_KEYS.decideGate]({ payload, context } = {}) {
+      const { issueKey } = issueContext(context);
+      if (!issueKey) return { ok: false, error: MISSING_ISSUE };
+
+      const decision = cleanText(payload?.decision).toLowerCase();
+      const decidedBy = cleanText(payload?.decidedBy) || "jira-operator";
+      const reason = cleanText(payload?.reason);
+      if (!["approved", "rejected"].includes(decision) || !reason) {
+        return { ok: false, error: "Decision and reason are required." };
+      }
+      const res = await decideApprovalGate(
+        { issueKey, decision, decidedBy, reason },
+        { storage },
+      );
+      if (!res.ok) {
+        return { ok: false, error: res.reason };
+      }
+      return { ok: true, gate: res };
+    },
+
+    async [PANEL_RESOLVER_KEYS.runCicdGate]({ payload, context } = {}) {
+      const { issueKey } = issueContext(context);
+      if (!issueKey) return { ok: false, error: MISSING_ISSUE };
+
+      try {
+        const run = await evaluateCicdSecurityRun(
+          {
+            issueKey,
+            provider: cleanText(payload?.provider) || "gitlab",
+            repoRef: cleanText(payload?.repoRef) || "autonomouscereal/agentic-ops-forge",
+            branch: cleanText(payload?.branch) || "main",
+            targetUrl: cleanText(payload?.targetUrl) || undefined,
+            requireChange: Boolean(payload?.requireChange),
+            tools: payload?.tools,
+            toolsJson: typeof payload?.toolsJson === "string" ? payload.toolsJson : undefined,
+          },
+          { storage },
+        );
+        if (run.blocked) return { ok: false, error: run.reason };
+        return { ok: true, cicdRun: run };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
     },
 
     async [PANEL_RESOLVER_KEYS.postmortem]({ payload, context } = {}) {

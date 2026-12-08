@@ -8,6 +8,7 @@ import {
   scoreSecurityFinding,
 } from "../src/index.js";
 import {
+  describeCicdRun,
   describeGate,
   describeIntake,
   describeTriage,
@@ -185,4 +186,27 @@ test("readPostmortemForm trims input and requires root cause and timeline", () =
     readPostmortemForm({ rootCause: " Bad deploy ", timeline: " 10:00Z rollback ", verificationSteps: undefined }),
     { ok: true, payload: { rootCause: "Bad deploy", timeline: "10:00Z rollback", verificationSteps: "" } },
   );
+});
+
+test("describeCicdRun formats normalized multi-scanner status and gate tone", () => {
+  assert.equal(describeCicdRun(null).tone, "empty");
+  const desc = describeCicdRun({
+    provider: "gitlab",
+    repoRef: "autonomouscereal/agentic-ops-forge",
+    branch: "main",
+    gateStatus: "failed",
+    totals: { critical: 1, high: 2 },
+    scanners: {
+      semgrep: { status: "passed", critical: 0, high: 0, medium: 0, low: 0 },
+      trivy: { status: "completed_with_findings", critical: 1, high: 2, medium: 0, low: 0 },
+      owasp_zap: { status: "completed_with_findings", critical: 0, high: 0, medium: 2, low: 1 },
+      nuclei: { status: "skipped", critical: 0, high: 0, medium: 0, low: 0 },
+    },
+    evaluatedAt: "2026-12-08T19:05:00.000Z",
+  });
+  assert.equal(desc.tone, "danger");
+  assert.equal(desc.summary, "CI/CD gate failed: 1 critical, 2 high.");
+  const rows = rowsOf(desc);
+  assert.equal(rows["OWASP ZAP (DAST)"], "completed_with_findings — C:0 H:0 M:2 L:1");
+  assert.equal(rows.Updated || rows.Evaluated, "2026-12-08 19:05 UTC");
 });

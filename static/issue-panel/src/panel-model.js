@@ -10,6 +10,8 @@
 export const RESOLVER_KEYS = Object.freeze({
   state: "getPanelState",
   postmortem: "draftPostmortem",
+  decideGate: "decideGate",
+  runCicdGate: "runCicdGate",
 });
 
 const PRIORITY_TONES = {
@@ -24,6 +26,14 @@ const GATE_STATUS_LABELS = {
   approved: "Approved",
   rejected_incomplete: "Rejected: incomplete request",
   rejected_sensitive_data: "Rejected: justification contained sensitive data",
+  rejected_by_operator: "Rejected by operator",
+};
+
+const CICD_TONES = {
+  passed: "success",
+  needs_review: "warning",
+  failed: "danger",
+  rejected_sensitive_data: "danger",
 };
 
 function yesNo(value) {
@@ -134,14 +144,56 @@ export function describeGate(gate) {
   ];
   const created = formatTimestamp(gate.createdAt);
   if (created) rows.push(["Created", created]);
+  if (gate.decidedBy) rows.push(["Decided by", gate.decidedBy]);
+  if (gate.decisionReason) rows.push(["Decision reason", gate.decisionReason]);
+  const decided = formatTimestamp(gate.decidedAt);
+  if (decided) rows.push(["Decided", decided]);
   if (gate.gateId) rows.push(["Gate ID", gate.gateId]);
 
   const summary = gate.approved
-    ? `Approved by ${gate.approverGroup}.`
+    ? `Approved by ${gate.decidedBy || gate.approverGroup}.`
     : gate.status === "pending_approval"
       ? `Waiting for ${gate.approverGroup} to approve ${gate.actionType}.`
       : statusLabel;
   return { tone, summary, rows };
+}
+
+export function describeCicdRun(run) {
+  if (!run) {
+    return {
+      tone: "empty",
+      summary:
+        "No CI/CD security scan is linked yet. Ingest a Semgrep/Trivy/OWASP ZAP/Nuclei pipeline run or run a gate check.",
+      rows: [],
+    };
+  }
+  const scanners = run.scanners || {};
+  const rows = [
+    ["Provider", `${run.provider || "gitlab"} (${run.repoRef || "repo"} @ ${run.branch || "main"})`],
+    ["Gate status", String(run.gateStatus || "unknown").toUpperCase()],
+  ];
+  for (const [label, key] of [
+    ["Semgrep (SAST)", "semgrep"],
+    ["Trivy (SCA/IaC)", "trivy"],
+    ["OWASP ZAP (DAST)", "owasp_zap"],
+    ["Nuclei (Templates)", "nuclei"],
+  ]) {
+    const s = scanners[key];
+    if (s) {
+      rows.push([
+        label,
+        `${s.status} — C:${s.critical} H:${s.high} M:${s.medium} L:${s.low}`,
+      ]);
+    }
+  }
+  const evaluated = formatTimestamp(run.evaluatedAt);
+  if (evaluated) rows.push(["Evaluated", evaluated]);
+  const counts = run.totals || {};
+  return {
+    tone: CICD_TONES[run.gateStatus] || "neutral",
+    summary: `CI/CD gate ${run.gateStatus}: ${counts.critical ?? 0} critical, ${counts.high ?? 0} high.`,
+    rows,
+  };
 }
 
 /**

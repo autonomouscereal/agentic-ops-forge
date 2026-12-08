@@ -134,16 +134,82 @@ modules:
           required: false
           description: Checks confirming remediation holds.
 
+    - key: evaluate-cicd-gate
+      name: Evaluate CI/CD Security Gate
+      function: evaluateCicdSecurityRun
+      actionVerb: UPDATE
+      description: Normalize Semgrep, Trivy, OWASP ZAP, and Nuclei scanner findings and enforce CI/CD release gates.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target Jira or JSM issue key.
+        provider:
+          title: CI/CD Provider
+          type: string
+          required: false
+          description: CI/CD provider (gitlab, github, azure, jenkins).
+        repoRef:
+          title: Repository Reference
+          type: string
+          required: false
+          description: Repository owner/name.
+        targetUrl:
+          title: DAST Target URL
+          type: string
+          required: false
+          description: Target URL for OWASP ZAP and Nuclei DAST checks.
+        requireChange:
+          title: Require Change Gate
+          type: boolean
+          required: false
+          description: Force a pending approval gate before production deployment.
+        toolsJson:
+          title: Scanner Results JSON
+          type: string
+          required: false
+          description: JSON map of semgrep, trivy, owasp_zap, and nuclei scanner summaries.
+
+    - key: resolve-approval-gate
+      name: Resolve Approval Gate
+      function: decideApprovalGate
+      actionVerb: UPDATE
+      description: Approve or reject a pending high-risk change gate with operator identity and audit justification.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Target Jira or JSM issue key with a pending gate.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: approved or rejected.
+        decidedBy:
+          title: Decided By
+          type: string
+          required: true
+          description: Operator account or reviewer identifier.
+        reason:
+          title: Decision Justification
+          type: string
+          required: true
+          description: Audit reason for approving or rejecting (no raw secrets).
+
   rovo:agent:
     - key: agentic-ops-triage-agent
       name: Agentic Ops Governance Agent
       description: Triages CI/CD security findings, classifies RACI service intake, and enforces approval gates.
       prompt: >
         You are the Agentic Ops Governance Agent inside Atlassian Jira and Jira Service Management.
-        Use triage-security-finding for SAST/CVE/KEV prioritization, route-service-intake for RACI
-        classification, create-approval-gate before any high-risk IAM/network/production change, and
-        draft-postmortem-evidence after incidents resolve. Never accept or echo raw secrets, tokens, or PII.
+        Use triage-security-finding for SAST/CVE/KEV prioritization, evaluate-cicd-gate to normalize
+        Semgrep/Trivy/OWASP ZAP/Nuclei pipeline runs, route-service-intake for RACI classification,
+        create-approval-gate and resolve-approval-gate before any high-risk IAM/network/production change,
+        and draft-postmortem-evidence after incidents resolve. Never accept or echo raw secrets, tokens, or PII.
       conversationStarters:
+        - Evaluate this multi-scanner CI/CD security gate (Semgrep, Trivy, ZAP, Nuclei)
         - Triage this SAST and CVE finding and assign priority
         - Classify this service request with RACI routing
         - Create an approval gate before production deployment
@@ -152,6 +218,8 @@ modules:
         - route-service-intake
         - create-approval-gate
         - draft-postmortem-evidence
+        - evaluate-cicd-gate
+        - resolve-approval-gate
 
   rovo:mcp:
     - key: agentic-ops-mcp-server
@@ -161,6 +229,8 @@ modules:
         - route-service-intake
         - create-approval-gate
         - draft-postmortem-evidence
+        - evaluate-cicd-gate
+        - resolve-approval-gate
 
   function:
     - key: issuePanelResolver
@@ -173,6 +243,10 @@ modules:
       handler: index.createApprovalGate
     - key: draftPostmortemEvidence
       handler: index.draftPostmortemEvidence
+    - key: evaluateCicdSecurityRun
+      handler: index.evaluateCicdSecurityRun
+    - key: decideApprovalGate
+      handler: index.decideApprovalGate
 
 resources:
   # Built by `npm run build` from static/issue-panel; the build directory is not committed.

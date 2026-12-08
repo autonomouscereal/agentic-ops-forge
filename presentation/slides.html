@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Ops Governance — Atlassian Codegeist 2026</title>
+  <style>
+    @page { size: 1280px 720px; margin: 0; }
+    :root {
+      --bg: #f4f5f7;
+      --dark: #091e42;
+      --ink: #172b4d;
+      --muted: #44546f;
+      --brand: #0c66e4;
+      --brand-soft: #e9f2ff;
+      --ok: #216e4e;
+      --ok-soft: #dcfff1;
+      --danger: #ae2e24;
+      --danger-soft: #ffeceb;
+      --border: #dcdfe4;
+      --mono: ui-monospace, Consolas, Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); }
+    .slide {
+      width: 1280px;
+      height: 720px;
+      padding: 50px 64px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      background: var(--bg);
+    }
+    .slide.hero {
+      background: radial-gradient(circle at 84% 18%, rgba(12,102,228,0.40), transparent 46%),
+                  radial-gradient(circle at 12% 90%, rgba(34,160,107,0.22), transparent 40%),
+                  #091e42;
+      color: #ffffff;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .tag { padding: 6px 14px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 12px; }
+    .hero .tag { background: rgba(255,255,255,0.14); color: #b3d4ff; }
+    h1 { font-size: 52px; line-height: 1.08; margin: 14px 0 18px; letter-spacing: -0.025em; }
+    h2 { font-size: 35px; line-height: 1.15; margin: 10px 0 22px; letter-spacing: -0.02em; }
+    .lead { font-size: 21px; line-height: 1.48; max-width: 960px; opacity: 0.92; margin: 0; }
+    .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+    .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .hero .card { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #fff; }
+    .kpi { font-size: 36px; font-weight: 800; margin: 6px 0; }
+    .klabel { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.78; font-weight: 600; }
+    .ksub { font-size: 14px; opacity: 0.82; line-height: 1.4; }
+    .card h3 { margin: 0 0 10px; font-size: 19px; color: var(--brand); }
+    ul { margin: 0; padding-left: 18px; font-size: 15.5px; line-height: 1.56; color: var(--muted); }
+    li + li { margin-top: 6px; }
+    .codebox {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 22px;
+      font-family: var(--mono);
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .pill-ok { display: inline-block; padding: 2px 8px; border-radius: 5px; background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 12.5px; }
+    .pill-err { display: inline-block; padding: 2px 8px; border-radius: 5px; background: var(--danger-soft); color: var(--danger); font-weight: 700; font-size: 12.5px; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      opacity: 0.72;
+      border-top: 1px solid rgba(130, 130, 130, 0.25);
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <section class="slide hero">
+    <div class="top">
+      <span>Atlassian Codegeist 2026 &middot; Apps for Software Teams</span>
+      <span class="tag">Forge + Rovo Agent + rovo:mcp</span>
+    </div>
+    <div>
+      <h1>Agentic Ops Governance</h1>
+      <p class="lead">
+        Bringing fail-closed DevSecOps triage, Semgrep/Trivy/OWASP ZAP/Nuclei CI/CD gates,
+        RACI service intake routing, and human-in-the-loop approval gates directly into Atlassian Jira, JSM, and Rovo.
+      </p>
+      <div class="cards4">
+        <div class="card"><div class="klabel">Forge Modules</div><div class="kpi">6 Tools</div><div class="ksub">rovo:agent + rovo:mcp + jira:issuePanel</div></div>
+        <div class="card"><div class="klabel">Verified Suite</div><div class="kpi">26 / 26</div><div class="ksub">Handlers, resolvers, CSP bundle &amp; manifest</div></div>
+        <div class="card"><div class="klabel">Security Boundary</div><div class="kpi">Fail-Closed</div><div class="ksub">Blocks raw tokens, keys &amp; forged payloads</div></div>
+        <div class="card"><div class="klabel">Platform Heritage</div><div class="kpi">Agentic-IT</div><div class="ksub">Battle-tested enterprise SOC/ITSM control plane</div></div>
+      </div>
+    </div>
+    <div class="foot"><span>Cyril Blyseth &middot; github.com/autonomouscereal</span><span>Slide 1 / 7</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="top"><span>01 &middot; The Problem</span><span class="tag">Why Engineering Teams Need Context + Guardrails</span></div>
+    <div>
+      <h2>AI Agents Without Security Boundaries Create Operational Risk</h2>
+      <div class="cards3">
+        <div class="card">
+          <h3>Noisy Multi-Scanner Output</h3>
+          <ul>
+            <li>CI/CD pipelines emit separate Semgrep, Trivy, ZAP, and Nuclei JSON outputs without CISA KEV or internet-exposure risk weighting.</li>
+            <li>OWASP ZAP baseline exit code <code>2</code> is frequently misclassified as a scanner crash rather than findings.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Context Spoofing &amp; Secrets</h3>
+          <ul>
+            <li>Browser Custom UI payloads can be forged if handlers trust client <code>issueKey</code> fields instead of Forge runtime context.</li>
+            <li>Users pasting API tokens, JWTs, or private keys into Jira intake or approval comments leak credentials permanently into storage.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Unchecked Autonomous Changes</h3>
+          <ul>
+            <li>Production deploys, firewall edits, and IAM role grants require an explicit RACI approver group and operator audit trail before execution.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>Agentic Ops Governance &middot; Forge</span><span>Slide 2 / 7</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="top"><span>02 &middot; Forge Architecture</span><span class="tag">Single Codebase Across UI, Rovo &amp; MCP</span></div>
+    <div>
+      <h2>Jira Issue Panel, Rovo Agent, and MCP Server Sharing One Governed Core</h2>
+      <div class="cards2">
+        <div class="card">
+          <h3>Atlassian Surfaces</h3>
+          <ul>
+            <li><strong>Custom UI (<code>jira:issuePanel</code>):</strong> CSP-compliant esbuild bundle (no inline JS/CSS, Atlassian theme tokens) displaying live triage, intake RACI, CI/CD gate breakdown, Approve/Reject controls, and Postmortem drafting.</li>
+            <li><strong><code>rovo:agent</code> + 6 <code>action</code>s:</strong> Conversational DevSecOps assistant inside Jira/JSM.</li>
+            <li><strong><code>rovo:mcp</code> Server:</strong> Exposes the exact same 6 governed tools cleanly to external coding agents.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Context &amp; Security Guarantees</h3>
+          <ul>
+            <li><strong>Trusted Context Binding:</strong> <code>src/resolver.js</code> derives <code>issueKey</code> strictly from Forge invocation context — never from browser payloads.</li>
+            <li><strong>Fail-Closed Redaction:</strong> Blocks PEM keys, GitHub/Slack/AWS tokens, JWTs, and password strings at intake, gate, and postmortem entrypoints.</li>
+            <li><strong>App Storage Isolation:</strong> Persists <code>triage:</code>, <code>cicd:</code>, <code>gate:</code>, and <code>postmortem:</code> keys in Forge App Storage.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>Node.js 24.x Forge Runtime &middot; @forge/manifest Validated</span><span>Slide 3 / 7</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="top"><span>03 &middot; Multi-Scanner Gate</span><span class="tag">Ported From Production CI/CD Pipeline</span></div>
+    <div>
+      <h2><code>evaluate-cicd-gate</code>: Semgrep + Trivy + OWASP ZAP + Nuclei</h2>
+      <div class="cards2">
+        <div class="card">
+          <h3>Deterministic Pipeline Normalization</h3>
+          <ul>
+            <li>Accepts GitLab CE, GitHub Actions, Azure DevOps, and Jenkins runs in one schema.</li>
+            <li><strong>ZAP Exit Code 2:</strong> Mapped accurately to <span class="pill-ok">completed_with_findings</span> instead of crashing pipelines.</li>
+            <li>Missing optional DAST target URLs cleanly record <code>skipped</code>; true scanner errors surface <code>needs_review</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Auto-Triage &amp; Closed-Loop Gate</h3>
+          <ul>
+            <li>Critical or CISA KEV + internet-exposed findings score <strong>Critical / 4h SLA</strong> and auto-assign <code>SOC-Incident-Response</code>.</li>
+            <li>Any failed/review run or <code>requireChange: true</code> automatically opens a <span class="pill-err">pending_approval</span> gate on <code>Platform-Change-Board</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>src/index.js &middot; evaluateCicdSecurityRun + triageSecurityFinding</span><span>Slide 4 / 7</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="top"><span>04 &middot; RACI Intake &amp; Approval Gates</span><span class="tag">Human-in-the-Loop Governance</span></div>
+    <div>
+      <h2>Deterministic ITIL Routing &amp; Operator Audit Decisions</h2>
+      <div class="cards2">
+        <div class="card">
+          <h3><code>route-service-intake</code></h3>
+          <ul>
+            <li>Flattens Jira REST v3 Atlassian Document Format (ADF) descriptions with block boundaries.</li>
+            <li>Classifies requests into <strong>Incident</strong> (<code>SOC-Tier1</code> / <code>NOC-Operations</code>), <strong>Change</strong> (<code>IAM-Governance</code> / <code>Platform-Change-Board</code>), or <strong>Request</strong> (<code>Service-Desk</code>) with full RACI metadata.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><code>create-approval-gate</code> &amp; <code>resolve-approval-gate</code></h3>
+          <ul>
+            <li>Flags high-risk actions (<code>iam_grant</code>, <code>prod_deploy</code>, <code>firewall_rule</code>, <code>quarantine_host</code>, <code>secret_rotate</code>).</li>
+            <li>Operators approve/reject directly inside the Jira Custom UI card or via Rovo MCP, recording identity, justification, and UTC timestamp.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><span>Zero Secret Persistence Across Jira Comments &amp; App Storage</span><span>Slide 5 / 7</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="top"><span>05 &middot; Verification Proof</span><span class="tag">Live Test &amp; Manifest Results</span></div>
+    <div>
+      <h2>26 / 26 Automated Tests &amp; Full <code>@forge/manifest</code> Validation Pass</h2>
+      <div class="cards3" style="margin-bottom:18px;">
+        <div class="card"><div class="klabel">Unit &amp; Resolver Suite</div><div class="kpi" style="color:var(--ok);">26 / 26</div><div class="ksub">0 failed, 0 skipped via <code>node --test</code></div></div>
+        <div class="card"><div class="klabel">Manifest Validation</div><div class="kpi" style="color:var(--ok);">PASS</div><div class="ksub">Full <code>@forge/manifest</code> check w/ staged UI</div></div>
+        <div class="card"><div class="klabel">CSP &amp; XSS Hygiene</div><div class="kpi" style="color:var(--ok);">Verified</div><div class="ksub">Zero inline scripts, zero <code>innerHTML</code></div></div>
+      </div>
+      <div class="codebox">npm run build &amp;&amp; npm test
+&gt; Built index.html, panel.css, panel.js into static\issue-panel\build and docs\demo-bundle.js
+✔ manifest.yml passes Forge full manifest validation with the built Custom UI
+✔ evaluateCicdSecurityRun normalizes ZAP exit 2, auto-triages KEV, and decideApprovalGate approves
+✔ runCicdGate and decideGate resolvers enforce context issueKey and update state</div>
+    </div>
+    <div class="foot"><span>github.com/autonomouscereal/agentic-ops-forge</span><span>Slide 6 / 7</span></div>
+  </section>
+
+  <section class="slide hero">
+    <div class="top"><span>06 &middot; Try It Live</span><span class="tag">Codegeist 2026</span></div>
+    <div>
+      <h2>Run Locally, In Jira Cloud, or In Browser Right Now</h2>
+      <div class="codebox">git clone https://github.com/autonomouscereal/agentic-ops-forge
+npm install &amp;&amp; npm run build &amp;&amp; npm test
+forge deploy &amp;&amp; forge install</div>
+      <div class="cards2" style="margin-top:24px;">
+        <div class="card"><h3>Interactive Browser Workbench</h3><p class="ksub"><code>https://autonomouscereal.github.io/agentic-ops-forge/</code><br/>Runs the bundled <code>src/index.js</code> handlers and Custom UI view models interactively.</p></div>
+        <div class="card"><h3>Built From Production Agentic-IT</h3><p class="ksub">Distills real multi-scanner CI/CD gates, fail-closed intake brokering, and RACI governance into native Forge + Rovo.</p></div>
+      </div>
+    </div>
+    <div class="foot"><span>Thank you &middot; Atlassian Codegeist 2026</span><span>Slide 7 / 7</span></div>
+  </section>
+</body>
+</html>

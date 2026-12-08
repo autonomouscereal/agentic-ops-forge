@@ -26,9 +26,26 @@
         <div id="intake-body" class="card-body" data-tone="empty"></div>
       </section>
 
+      <section class="card" aria-labelledby="cicd-title">
+        <div class="card-head">
+          <h2 id="cicd-title">CI/CD security gate</h2>
+          <button type="button" id="run-cicd-sample" class="secondary">Run CI/CD gate</button>
+        </div>
+        <div id="cicd-body" class="card-body" data-tone="empty"></div>
+      </section>
+
       <section class="card" aria-labelledby="gate-title">
         <h2 id="gate-title">Approval gate</h2>
         <div id="gate-body" class="card-body" data-tone="empty"></div>
+        <div id="gate-controls" class="gate-controls" hidden>
+          <label for="gate-reason">Operator decision note</label>
+          <input id="gate-reason" type="text" placeholder="Verified patch & staging smoke tests pass" />
+          <div class="form-actions row-buttons">
+            <button type="button" id="approve-gate">Approve</button>
+            <button type="button" id="reject-gate" class="danger-btn">Reject</button>
+          </div>
+          <p id="gate-message" class="message" role="status" hidden></p>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="postmortem-title">

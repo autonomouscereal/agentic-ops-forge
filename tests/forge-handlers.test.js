@@ -11,7 +11,9 @@ import { buildIssuePanel } from "../scripts/build-ui.mjs";
 import {
   classifyServiceIntake,
   createApprovalGate,
+  decideApprovalGate,
   draftPostmortemEvidence,
+  evaluateCicdSecurityRun,
   renderIssuePanel,
   scoreSecurityFinding,
   triageSecurityFinding,
@@ -185,4 +187,67 @@ test("draftPostmortemEvidence outputs structured markdown", async () => {
   );
   assert.match(doc.markdown, /# Postmortem: INC-42/);
   assert.match(doc.markdown, /Unbounded variable expansion/);
+});
+
+test("evaluateCicdSecurityRun normalizes ZAP exit 2, auto-triages KEV, and decideApprovalGate approves", async () => {
+  const storage = createFakeStorage();
+  const run = await evaluateCicdSecurityRun(
+    {
+      issueKey: "SEC-200",
+      provider: "gitlab",
+      repoRef: "autonomouscereal/agentic-ops-forge",
+      targetUrl: "https://staging.example.invalid",
+      tools: {
+        semgrep: { status: "passed", critical: 0, high: 0, medium: 1, low: 0 },
+        trivy: {
+          critical: 1,
+          high: 0,
+          topCve: "CVE-2026-9999",
+          cvssScore: 9.4,
+          inKev: true,
+          internetExposed: true,
+        },
+        owasp_zap: { exitCode: 2, critical: 0, high: 0, medium: 2, low: 1 },
+        nuclei: { status: "passed", critical: 0, high: 0, medium: 0, low: 0 },
+      },
+    },
+    { storage },
+  );
+  assert.equal(run.blocked, false);
+  assert.equal(run.gateStatus, "failed");
+  assert.equal(run.scanners.owasp_zap.status, "completed_with_findings");
+  assert.equal(run.triagePriority, "Critical");
+  assert.ok(run.approvalGateId);
+
+  const panelBefore = await renderIssuePanel({
+    context: { extension: { issue: { key: "SEC-200" } } },
+    storage,
+  });
+  assert.equal(panelBefore.cicdRun.gateStatus, "failed");
+  assert.equal(panelBefore.approvalGate.status, "pending_approval");
+
+  const leaked = await decideApprovalGate(
+    {
+      issueKey: "SEC-200",
+      decision: "approved",
+      decidedBy: "cyril",
+      reason: "approved with token=ghp_1234567890abcdef1234",
+    },
+    { storage },
+  );
+  assert.equal(leaked.ok, false);
+  assert.equal(leaked.status, "rejected_sensitive_data");
+
+  const resolved = await decideApprovalGate(
+    {
+      issueKey: "SEC-200",
+      decision: "approved",
+      decidedBy: "cyril",
+      reason: "Emergency patch verified in staging.",
+    },
+    { storage },
+  );
+  assert.equal(resolved.ok, true);
+  assert.equal(resolved.approved, true);
+  assert.equal(resolved.status, "approved");
 });

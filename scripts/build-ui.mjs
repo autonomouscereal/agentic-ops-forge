@@ -37,7 +37,27 @@ export async function buildIssuePanel({ outDir = PANEL_BUILD_DIR, minify = true 
   return { outDir, files: [...PANEL_STATIC_FILES, PANEL_BUNDLE] };
 }
 
+export async function buildDemoBundle({
+  outFile = path.join(rootDir, "docs", "demo-bundle.js"),
+  minify = true,
+} = {}) {
+  await fs.mkdir(path.dirname(outFile), { recursive: true });
+  await build({
+    entryPoints: [path.join(rootDir, "scripts", "demo-entry.js")],
+    outfile: outFile,
+    bundle: true,
+    format: "iife",
+    platform: "browser",
+    target: ["es2020"],
+    external: ["@forge/api"],
+    minify,
+    logLevel: "warning",
+  });
+  return { outFile };
+}
+
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const { outDir, files } = await buildIssuePanel();
-  console.log(`Built ${files.join(", ")} into ${path.relative(rootDir, outDir)}`);
+  const { outFile } = await buildDemoBundle();
+  console.log(`Built ${files.join(", ")} into ${path.relative(rootDir, outDir)} and ${path.relative(rootDir, outFile)}`);
 }

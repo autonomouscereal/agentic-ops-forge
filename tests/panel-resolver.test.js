@@ -263,3 +263,39 @@ test("adfToPlainText flattens Jira ADF descriptions with a break after each bloc
   assert.equal(adfToPlainText(null), "");
   assert.equal(adfToPlainText(42), "");
 });
+
+test("runCicdGate and decideGate resolvers enforce context issueKey and update state", async () => {
+  const storage = createFakeStorage();
+  const { fetchIssue } = fakeIssue("API breach alert", "Critical CVE detected on gateway.");
+  const resolvers = createPanelResolvers({ storage, fetchIssue });
+
+  const runRes = await resolvers.runCicdGate({
+    payload: {
+      issueKey: "HIJACK-9",
+      provider: "gitlab",
+      repoRef: "autonomouscereal/agentic-ops-forge",
+      requireChange: true,
+      tools: {
+        semgrep: { status: "passed", critical: 0, high: 0, medium: 0, low: 0 },
+        trivy: { critical: 1, high: 0, topCve: "CVE-2026-1234", cvssScore: 9.1, inKev: true },
+        owasp_zap: { exitCode: 2, medium: 1 },
+      },
+    },
+    context: panelContext("SEC-300", "SEC"),
+  });
+  assert.equal(runRes.ok, true);
+  assert.equal(runRes.cicdRun.issueKey, "SEC-300");
+  assert.equal(storage.data.has("cicd:HIJACK-9"), false);
+
+  const approveRes = await resolvers.decideGate({
+    payload: { issueKey: "HIJACK-9", decision: "approved", decidedBy: "cyril", reason: "Verified hotfix." },
+    context: panelContext("SEC-300", "SEC"),
+  });
+  assert.equal(approveRes.ok, true);
+  assert.equal(approveRes.gate.approved, true);
+
+  const state = await resolvers.getPanelState({ payload: {}, context: panelContext("SEC-300", "SEC") });
+  assert.equal(state.cicdRun.gateStatus, "failed");
+  assert.equal(state.approvalGate.status, "approved");
+  assert.equal(state.approvalGate.decidedBy, "cyril");
+});
