@@ -49,3 +49,18 @@ npm run build   # writes static/issue-panel/build for forge deploy / forge tunne
 3. `forge register` (updates `app.id` in `manifest.yml`)
 4. `npm install && npm run build`, then `forge deploy` and `forge install`
 5. Record <=3 min walkthrough and submit at `https://codegeist2026.devpost.com/` before Dec 22, 2026 (12:00 PM PT).
+
+
+## Privacy & Data Handling
+
+`Agentic Ops Governance` runs inside Atlassian Forge Cloud (`nodejs24.x`, eligible for **Runs on Atlassian**) with scopes limited to `read:jira-work`, `write:jira-work`, and `storage:app`.
+
+- **Zero external egress**: Issue triage, CI/CD scanner normalization, RACI intake routing, and approval gate state stay inside the customer's Atlassian tenant via `@forge/api` (`storage:app`).
+- **Secretless fail-closed guards**: Inputs containing API tokens, passwords, private keys, or raw PII patterns are rejected before persisting or posting comments.
+- **No external personal data storage**: No user PII is copied or stored outside Atlassian Forge tenant storage.
+- **Support**: [GitHub Issues](https://github.com/autonomouscereal/agentic-ops-forge/issues) or `cyrilblyseth@gmail.com`.
+
+## Live Forge Deployment
+
+- **Forge App ID**: `ari:cloud:ecosystem::app/13e38ca0-6151-4599-ae62-ee08ff5af063`
+- **Deployed Site**: `https://cyrilblyseth.atlassian.net` (`production` environment, version `2.0.0`)

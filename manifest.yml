@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/13e38ca0-6151-4599-ae62-ee08ff5af063
   description: Governed CI/CD security triage, RACI intake, and approval gates for Jira/JSM.
   runtime:
     name: nodejs24.x
@@ -25,7 +25,8 @@ modules:
       name: Triage Security Finding
       function: triageSecurityFinding
       actionVerb: UPDATE
-      description: Prioritize a SAST, SCA, or CVE/KEV finding and suggest remediation owners.
+      description: Prioritize a SAST, SCA, or CVE/KEV finding and suggest remediation
+        owners.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -62,7 +63,8 @@ modules:
       name: Route Service Intake
       function: routeServiceIntake
       actionVerb: CREATE
-      description: Classify a plain-language request into Incident, Request, or Change with RACI routing.
+      description: Classify a plain-language request into Incident, Request, or Change
+        with RACI routing.
       inputs:
         summary:
           title: Request Summary
@@ -84,7 +86,8 @@ modules:
       name: Create Approval Gate
       function: createApprovalGate
       actionVerb: CREATE
-      description: Record a fail-closed approval gate for risky infrastructure, IAM, or production changes.
+      description: Record a fail-closed approval gate for risky infrastructure, IAM,
+        or production changes.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -95,7 +98,8 @@ modules:
           title: Action Type
           type: string
           required: true
-          description: Change type (e.g., iam_grant, prod_deploy, firewall_rule, quarantine_host).
+          description: Change type (e.g., iam_grant, prod_deploy, firewall_rule,
+            quarantine_host).
         approverGroup:
           title: Approver Group
           type: string
@@ -111,7 +115,8 @@ modules:
       name: Draft Postmortem Evidence
       function: draftPostmortemEvidence
       actionVerb: CREATE
-      description: Generate a structured postmortem and verification checklist from incident context.
+      description: Generate a structured postmortem and verification checklist from
+        incident context.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -138,7 +143,8 @@ modules:
       name: Evaluate CI/CD Security Gate
       function: evaluateCicdSecurityRun
       actionVerb: UPDATE
-      description: Normalize Semgrep, Trivy, OWASP ZAP, and Nuclei scanner findings and enforce CI/CD release gates.
+      description: Normalize Semgrep, Trivy, OWASP ZAP, and Nuclei scanner findings
+        and enforce CI/CD release gates.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -175,7 +181,8 @@ modules:
       name: Resolve Approval Gate
       function: decideApprovalGate
       actionVerb: UPDATE
-      description: Approve or reject a pending high-risk change gate with operator identity and audit justification.
+      description: Approve or reject a pending high-risk change gate with operator
+        identity and audit justification.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -201,15 +208,19 @@ modules:
   rovo:agent:
     - key: agentic-ops-triage-agent
       name: Agentic Ops Governance Agent
-      description: Triages CI/CD security findings, classifies RACI service intake, and enforces approval gates.
+      description: Triages CI/CD security findings, classifies RACI service intake,
+        and enforces approval gates.
       prompt: >
-        You are the Agentic Ops Governance Agent inside Atlassian Jira and Jira Service Management.
-        Use triage-security-finding for SAST/CVE/KEV prioritization, evaluate-cicd-gate to normalize
-        Semgrep/Trivy/OWASP ZAP/Nuclei pipeline runs, route-service-intake for RACI classification,
-        create-approval-gate and resolve-approval-gate before any high-risk IAM/network/production change,
-        and draft-postmortem-evidence after incidents resolve. Never accept or echo raw secrets, tokens, or PII.
+        You are the Agentic Ops Governance Agent inside Atlassian Jira and Jira
+        Service Management. Use triage-security-finding for SAST/CVE/KEV
+        prioritization, evaluate-cicd-gate to normalize Semgrep/Trivy/OWASP
+        ZAP/Nuclei pipeline runs, route-service-intake for RACI classification,
+        create-approval-gate and resolve-approval-gate before any high-risk
+        IAM/network/production change, and draft-postmortem-evidence after
+        incidents resolve. Never accept or echo raw secrets, tokens, or PII.
       conversationStarters:
-        - Evaluate this multi-scanner CI/CD security gate (Semgrep, Trivy, ZAP, Nuclei)
+        - Evaluate this multi-scanner CI/CD security gate (Semgrep, Trivy, ZAP,
+          Nuclei)
         - Triage this SAST and CVE finding and assign priority
         - Classify this service request with RACI routing
         - Create an approval gate before production deployment
