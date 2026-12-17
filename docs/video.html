@@ -56,8 +56,10 @@
         </div>
       </header>
       <div class="player">
-        <video controls autoplay muted playsinline preload="metadata">
+        <video controls playsinline preload="metadata">
           <source src="./demo_walkthrough.mp4" type="video/mp4" />
+          <track kind="captions" src="./demo_walkthrough.vtt" srclang="en" label="English" default />
+          Your browser cannot play inline MP4 video. <a href="./demo_walkthrough.mp4">Download demo_walkthrough.mp4</a>.
         </video>
       </div>
     </main>

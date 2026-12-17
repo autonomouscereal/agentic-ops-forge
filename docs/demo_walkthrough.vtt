@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:15.230
+Agentic Ops Governance for Atlassian Codegeist 2026 brings fail-closed DevSecOps triage, multi-scanner CI/CD gates, RACI intake routing, and human-in-the-loop approvals directly into Jira, JSM, and Rovo.
+
+00:00:15.230 --> 00:00:28.300
+Autonomous coding and operations agents create operational risk when scanner results lack exploitability triage, raw secrets paste into issue payloads, or production deploys execute without an explicit RACI sign-off.
+
+00:00:28.300 --> 00:00:41.880
+A single governed Node twenty-four Forge core backs the Custom UI issue panel, Rovo Agent actions, and rovo:mcp server, binding issue keys strictly from trusted Forge invocation context and scrubbing tokens fail-closed.
+
+00:00:41.880 --> 00:00:56.600
+The evaluate-cicd-gate action normalizes Semgrep, Trivy, OWASP ZAP, and Nuclei runs in one schema, handles ZAP exit code two properly, escalates CISA KEV exposures, and opens pending change gates automatically.
+
+00:00:56.600 --> 00:01:08.250
+route-service-intake flattens Atlassian Document Format text across Incidents, Changes, and Requests, while high-risk actions require explicit Approve or Reject decisions stored in Forge App Storage.
+
+00:01:08.250 --> 00:01:20.340
+Here is the live production Forge panel running inside Jira Cloud on issue SEC-1, displaying real-time multi-scanner status, KEV findings, and RACI ownership cleanly inside the Jira issue sidebar.
+
+00:01:20.340 --> 00:01:30.860
+When an operator or agent initiates an elevated action, the Forge panel pauses cleanly in pending approval state until an authorized reviewer enters an explicit change justification.
+
+00:01:30.860 --> 00:01:41.350
+Once approved inside Jira Cloud, the gate transitions deterministically, recording the reviewer decision, UTC timestamp, and immutable audit trail in Forge storage.
+
+00:01:41.350 --> 00:01:51.210
+On the public interactive workbench, judges can also test every Forge handler offline in the browser, seeing Trivy and OWASP ZAP combine into a failed KEV gate.
+
+00:01:51.210 --> 00:02:00.910
+Attempting to submit an exposed GitHub personal access token or API secret into intake fails closed immediately, protecting storage from credential persistence.
+
+00:02:00.910 --> 00:02:08.520
+Approved changes unlock structured postmortem drafting directly inside the Custom UI workbench without leaking sensitive material.
+
+00:02:08.520 --> 00:02:20.130
+All twenty-six unit, resolver, and UI view-model tests pass via node test, alongside full Forge manifest validation and strict CSP and XSS checks with zero inline scripts.
+
+00:02:20.130 --> 00:02:28.640
+Deploy Agentic Ops Governance straight onto Jira Cloud with Forge CLI or inspect every handler interactively on the GitHub Pages workbench today.
